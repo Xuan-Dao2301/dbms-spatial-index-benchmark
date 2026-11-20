@@ -1,0 +1,7 @@
+database,dataset_size,query,warmup_runs,measured_runs,median_ms,min_ms,max_ms
+MongoDB,100000,Q1,5,20,2.889,2.147,3.990
+MongoDB,100000,Q2,5,20,35.586,22.505,54.229
+MongoDB,100000,Q3,5,20,4.134,2.782,5.644
+MongoDB,1000000,Q1,5,20,2.070,1.844,3.732
+MongoDB,1000000,Q2,5,20,152.529,142.635,198.603
+MongoDB,1000000,Q3,5,20,1.996,1.642,2.709

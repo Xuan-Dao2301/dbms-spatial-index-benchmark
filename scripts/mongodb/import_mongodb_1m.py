@@ -5,10 +5,10 @@ from pathlib import Path
 from pymongo import MongoClient
 
 # Cau hinh
-NUM_DRIVERS = 100000
+NUM_DRIVERS = 1000000
 BATCH_SIZE = 1000
 
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = Path(__file__).resolve().parents[2]
 CSV_FILE = PROJECT_DIR / "datasets" / f"drivers_{NUM_DRIVERS}.csv"
 
 client = MongoClient(
@@ -20,12 +20,12 @@ client = MongoClient(
 client.admin.command("ping")
 
 db = client["delivery_benchmark"]
-collection = db["drivers_100k"]
+collection = db["drivers_1m"]
 
 # Tranh ghi de du lieu cu
 if collection.estimated_document_count() > 0:
     raise RuntimeError(
-        "Collection drivers_100k da co du lieu. Dung lai de kiem tra."
+        "Collection drivers_1m da co du lieu. Dung lai de kiem tra."
     )
 
 batch = []

@@ -13,7 +13,7 @@ random.seed(2026)
 CENTER_LON = 105.84
 CENTER_LAT = 21.03
 
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = Path(__file__).resolve().parent.parent[2]
 OUTPUT_FILE = (
     PROJECT_DIR / "datasets" /
     f"drivers_{NUM_DRIVERS}.csv"

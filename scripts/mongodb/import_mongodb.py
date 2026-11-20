@@ -11,7 +11,7 @@ db = client["delivery_benchmark"]
 collection = db["drivers_test"]
 
 # Duong dan file CSV
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = Path(__file__).resolve().parents[2]
 CSV_FILE = PROJECT_DIR / "datasets" / "drivers_10.csv"
 
 # Doc CSV va chuyen thanh document GeoJSON

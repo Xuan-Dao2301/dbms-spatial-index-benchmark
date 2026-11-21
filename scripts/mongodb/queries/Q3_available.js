@@ -3,7 +3,10 @@
 
 const database = db.getSiblingDB("delivery_benchmark");
 
-const result = database.drivers_100k.aggregate([
+// Chon bo du lieu: "drivers_100k" hoac "drivers_1m"
+const collectionName = "drivers_1m";
+
+const result = database.getCollection(collectionName).aggregate([
   {
     $geoNear: {
       near: {

@@ -16,3 +16,6 @@ venv/
 # Temporary files
 *.log
 *.tmp
+
+#MacOS
+.DS_Store

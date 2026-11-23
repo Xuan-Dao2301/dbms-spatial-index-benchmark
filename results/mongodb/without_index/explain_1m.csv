@@ -1,0 +1,4 @@
+﻿query,dataset_size,execution_time_ms,total_keys_examined,total_docs_examined,final_results,index_name
+Q1,1000000,1821,0,1000000,10,NONE
+Q2,1000000,2077,0,1000000,27022,NONE
+Q3,1000000,1504,0,1000000,10,NONE

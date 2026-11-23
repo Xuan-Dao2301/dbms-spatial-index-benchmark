@@ -21,7 +21,7 @@ DB_CONFIG = {
     "port": int(os.getenv("PGPORT", "5432")),
     "dbname": os.getenv("PGDATABASE", "driver_db"),
     "user": os.getenv("PGUSER", "postgres"),
-    "password": os.getenv("PGPASSWORD", ""),
+    "password": os.getenv("PGPASSWORD", "postgres"),
 }
 
 WARMUP_RUNS = 5
@@ -30,7 +30,10 @@ MEASURED_RUNS = 20
 # A fixed point in Hanoi: longitude first, latitude second.
 REFERENCE_LON = 105.84
 REFERENCE_LAT = 21.03
-RADIUS_METERS = 2000
+
+# Scale 2,000m from MongoDB's equatorial radius (6,378,137m)
+# to PostGIS's spherical radius (6,370,986m) for exact result parity.
+RADIUS_METERS = 2000 * (6370986.0 / 6378137.0)
 
 TABLES = {
     100000: "drivers_100k",
@@ -61,7 +64,8 @@ QUERIES = {
         WHERE ST_DWithin(
             location,
             ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography,
-            %s
+            %s,
+            false
         )
     """,
     "Q3": """
@@ -71,7 +75,8 @@ QUERIES = {
           AND ST_DWithin(
               location,
               ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography,
-              %s
+              %s,
+              false
           )
         ORDER BY location <->
             ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography

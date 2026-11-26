@@ -31,9 +31,9 @@ MEASURED_RUNS = 20
 REFERENCE_LON = 105.84
 REFERENCE_LAT = 21.03
 
-# Scale 2,000m from MongoDB's equatorial radius (6,378,137m)
+# Scale 2,000m from MongoDB's equatorial radius (6,378,100m)
 # to PostGIS's spherical radius (6,370,986m) for exact result parity.
-RADIUS_METERS = 2000 * (6370986.0 / 6378137.0)
+RADIUS_METERS = 2000 * (6370986.0 / 6378100.0)
 
 TABLES = {
     100000: "drivers_100k",

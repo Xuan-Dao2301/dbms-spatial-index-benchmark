@@ -1,0 +1,10 @@
+{
+  "drivers_100k": [
+    "CREATE UNIQUE INDEX drivers_100k_pkey ON public.drivers_100k USING btree (id)",
+    "CREATE INDEX idx_drivers_100k_location ON public.drivers_100k USING gist (location)"
+  ],
+  "drivers_1m": [
+    "CREATE UNIQUE INDEX drivers_1m_pkey ON public.drivers_1m USING btree (id)",
+    "CREATE INDEX idx_drivers_1m_location ON public.drivers_1m USING gist (location)"
+  ]
+}

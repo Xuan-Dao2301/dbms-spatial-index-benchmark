@@ -19,3 +19,14 @@ venv/
 
 #MacOS
 .DS_Store
+# Local backups
+mongodb-data-backup-*/
+scripts_backup_restore/
+
+# Temporary archives
+/*.zip
+
+# Previous benchmark runs
+results/postgresql_windows/
+results/mongodb_windows/
+results/mongodb_q2_control/

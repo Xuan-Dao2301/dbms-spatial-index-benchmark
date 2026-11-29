@@ -1,0 +1,166 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "delivery_benchmark.drivers_100k_noindex",
+          "parsedQuery": {
+            "location": {
+              "$geoWithin": {
+                "$centerSphere": [
+                  [
+                    105.84,
+                    21.03
+                  ],
+                  0.00031357300763550273
+                ]
+              }
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "818A836C",
+          "planCacheShapeHash": "818A836C",
+          "planCacheKey": "638DB344",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "location": {
+                "$geoWithin": {
+                  "$centerSphere": [
+                    [
+                      105.84,
+                      21.03
+                    ],
+                    0.00031357300763550273
+                  ]
+                }
+              }
+            },
+            "direction": "forward"
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 2687,
+          "executionTimeMillis": 102,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 100000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "location": {
+                "$geoWithin": {
+                  "$centerSphere": [
+                    [
+                      105.84,
+                      21.03
+                    ],
+                    0.00031357300763550273
+                  ]
+                }
+              }
+            },
+            "nReturned": 2687,
+            "executionTimeMillisEstimate": 75,
+            "works": 100001,
+            "advanced": 2687,
+            "needTime": 97313,
+            "needYield": 0,
+            "saveState": 11,
+            "restoreState": 11,
+            "isEOF": 1,
+            "direction": "forward",
+            "docsExamined": 100000
+          }
+        }
+      },
+      "nReturned": 2687,
+      "executionTimeMillisEstimate": 95
+    },
+    {
+      "$group": {
+        "_id": {
+          "$const": null
+        },
+        "total_drivers": {
+          "$sum": {
+            "$const": 1
+          }
+        }
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "total_drivers": 128
+      },
+      "totalOutputDataSizeBytes": 245,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "numBytesSpilledEstimate": 0,
+      "spilledRecords": 0,
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 95
+    },
+    {
+      "$project": {
+        "total_drivers": true,
+        "_id": false
+      },
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 95
+    }
+  ],
+  "queryShapeHash": "F6648E4B84013C8AC8A2AD8C4230E494FF84FD1AA8DA7A09A0956A3DB7E78D65",
+  "serverInfo": {
+    "host": "f6d4726bd780",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "drivers_100k_noindex",
+    "pipeline": [
+      {
+        "$match": {
+          "location": {
+            "$geoWithin": {
+              "$centerSphere": [
+                [
+                  105.84,
+                  21.03
+                ],
+                0.00031357300763550273
+              ]
+            }
+          }
+        }
+      },
+      {
+        "$count": "total_drivers"
+      }
+    ],
+    "cursor": {},
+    "$db": "delivery_benchmark"
+  },
+  "ok": 1.0
+}

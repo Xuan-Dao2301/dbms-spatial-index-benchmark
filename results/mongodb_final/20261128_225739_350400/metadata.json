@@ -1,0 +1,434 @@
+{
+  "host_environment": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "logical_cpus": 12,
+  "python": "3.14.0",
+  "docker": {
+    "NCPU": 12,
+    "MemTotal": 8158720000,
+    "OperatingSystem": "Docker Desktop",
+    "ServerVersion": "29.9.3",
+    "OSType": "linux",
+    "Architecture": "x86_64"
+  },
+  "container": {
+    "image_id": "sha256:2b46da317b8e7c91b12329a4b1d0760f43e3637b686080f5a5a627d7a65967f1",
+    "memory_limit_bytes": 0,
+    "nano_cpus": 0,
+    "cpu_set": "",
+    "mount_types": [
+      {
+        "type": "volume",
+        "destination": "/data/configdb"
+      },
+      {
+        "type": "bind",
+        "destination": "/data/db"
+      }
+    ],
+    "running": true
+  },
+  "benchmark_version": "final-v1",
+  "started_at_utc": "2026-11-28T15:57:58.226704+00:00",
+  "script_sha256": "73a452d03728765eb9d7aa8d717e8c08d58ca362b8170fa206f16d5cf15afe12",
+  "shared_sha256": "8352bb99c22d364ea65b02d033135adb818016d18b2264b9185808375dedb3c7",
+  "reference_longitude": 105.84,
+  "reference_latitude": 21.03,
+  "mongodb_earth_radius": 6378100.0,
+  "target_radius_m": 2000.0,
+  "warmup_runs": 5,
+  "measured_runs": 20,
+  "scenario_order": [
+    "without_index",
+    "with_index"
+  ],
+  "dataset_sizes": [
+    100000,
+    1000000
+  ],
+  "query_order": [
+    "Q1",
+    "Q2",
+    "Q3"
+  ],
+  "timing_scope": "perf_counter: execute/aggregate through full result fetch; verification excluded",
+  "statistics_method": "median; inclusive linear interpolation for quartiles and P95; milliseconds",
+  "cache_condition": "warm-up before every workload; no deliberate cold-cache reset",
+  "pymongo": "4.20.0",
+  "mongodb": "8.0.38",
+  "postgresql_results": "D:\\Learn\\DBMS-Project\\results\\postgresql_final\\20261128_225351_946948",
+  "postgresql_metadata_sha256": "17a701ff9fe77eeaf8d6207b8da19fd3e01dd6f710601c08e86f72d3a3e487a4",
+  "postgresql_verification_sha256": {
+    "without_index": "25ff1f50ed191ebbc53c17e9f1cf0f6f8ccdb54bc5f1d62270bb782c62754db3",
+    "with_index": "25ff1f50ed191ebbc53c17e9f1cf0f6f8ccdb54bc5f1d62270bb782c62754db3"
+  },
+  "collections": {
+    "drivers_100k_noindex": {
+      "count": 100000,
+      "source": "drivers_100000.csv",
+      "csv_sha256": "5aa05f49b042960f0a02af3aaab4813d594d1e711ae3b8375383aa47392c8cf5",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    "drivers_100k": {
+      "count": 100000,
+      "source": "drivers_100000.csv",
+      "csv_sha256": "5aa05f49b042960f0a02af3aaab4813d594d1e711ae3b8375383aa47392c8cf5",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "location": "2dsphere"
+          },
+          "name": "location_2dsphere",
+          "2dsphereIndexVersion": 3
+        }
+      ]
+    },
+    "drivers_1m_noindex": {
+      "count": 1000000,
+      "source": "drivers_1000000.csv",
+      "csv_sha256": "4df4e9f80d67ce7a0d5b95926f16a9293fc87137863aac492a357c3cf25c8da3",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    "drivers_1m": {
+      "count": 1000000,
+      "source": "drivers_1000000.csv",
+      "csv_sha256": "4df4e9f80d67ce7a0d5b95926f16a9293fc87137863aac492a357c3cf25c8da3",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "location": "2dsphere"
+          },
+          "name": "location_2dsphere",
+          "2dsphereIndexVersion": 3
+        }
+      ]
+    }
+  },
+  "settings": {
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "allowDiskUseByDefault": true,
+    "storage_engine": "wiredTiger",
+    "wiredtiger_cache_max_bytes": 3542089728
+  },
+  "query_methods": {
+    "Q1/Q3": "geoNear with index; spherical cosine without index",
+    "Q2": "geoWithin centerSphere + count in both scenarios"
+  },
+  "pipelines": {
+    "without_index": {
+      "Q1": [
+        {
+          "$addFields": {
+            "distance_m": {
+              "$let": {
+                "vars": {
+                  "lat": {
+                    "$degreesToRadians": {
+                      "$arrayElemAt": [
+                        "$location.coordinates",
+                        1
+                      ]
+                    }
+                  },
+                  "lon": {
+                    "$degreesToRadians": {
+                      "$arrayElemAt": [
+                        "$location.coordinates",
+                        0
+                      ]
+                    }
+                  }
+                },
+                "in": {
+                  "$multiply": [
+                    6378100.0,
+                    {
+                      "$acos": {
+                        "$min": [
+                          1.0,
+                          {
+                            "$max": [
+                              -1.0,
+                              {
+                                "$add": [
+                                  {
+                                    "$multiply": [
+                                      0.35885672196689833,
+                                      {
+                                        "$sin": "$$lat"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$multiply": [
+                                      0.9333926575129956,
+                                      {
+                                        "$cos": "$$lat"
+                                      },
+                                      {
+                                        "$cos": {
+                                          "$subtract": [
+                                            "$$lon",
+                                            1.8472564803107985
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "$sort": {
+            "distance_m": 1
+          }
+        },
+        {
+          "$limit": 10
+        },
+        {
+          "$project": {
+            "_id": 1
+          }
+        }
+      ],
+      "Q2": [
+        {
+          "$match": {
+            "location": {
+              "$geoWithin": {
+                "$centerSphere": [
+                  [
+                    105.84,
+                    21.03
+                  ],
+                  0.00031357300763550273
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$count": "total_drivers"
+        }
+      ],
+      "Q3": [
+        {
+          "$match": {
+            "status": "available"
+          }
+        },
+        {
+          "$addFields": {
+            "distance_m": {
+              "$let": {
+                "vars": {
+                  "lat": {
+                    "$degreesToRadians": {
+                      "$arrayElemAt": [
+                        "$location.coordinates",
+                        1
+                      ]
+                    }
+                  },
+                  "lon": {
+                    "$degreesToRadians": {
+                      "$arrayElemAt": [
+                        "$location.coordinates",
+                        0
+                      ]
+                    }
+                  }
+                },
+                "in": {
+                  "$multiply": [
+                    6378100.0,
+                    {
+                      "$acos": {
+                        "$min": [
+                          1.0,
+                          {
+                            "$max": [
+                              -1.0,
+                              {
+                                "$add": [
+                                  {
+                                    "$multiply": [
+                                      0.35885672196689833,
+                                      {
+                                        "$sin": "$$lat"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "$multiply": [
+                                      0.9333926575129956,
+                                      {
+                                        "$cos": "$$lat"
+                                      },
+                                      {
+                                        "$cos": {
+                                          "$subtract": [
+                                            "$$lon",
+                                            1.8472564803107985
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "$match": {
+            "distance_m": {
+              "$lte": 2000.0
+            }
+          }
+        },
+        {
+          "$sort": {
+            "distance_m": 1
+          }
+        },
+        {
+          "$limit": 10
+        },
+        {
+          "$project": {
+            "_id": 1
+          }
+        }
+      ]
+    },
+    "with_index": {
+      "Q1": [
+        {
+          "$geoNear": {
+            "near": {
+              "type": "Point",
+              "coordinates": [
+                105.84,
+                21.03
+              ]
+            },
+            "key": "location",
+            "distanceField": "distance_m",
+            "spherical": true
+          }
+        },
+        {
+          "$limit": 10
+        },
+        {
+          "$project": {
+            "_id": 1
+          }
+        }
+      ],
+      "Q2": [
+        {
+          "$match": {
+            "location": {
+              "$geoWithin": {
+                "$centerSphere": [
+                  [
+                    105.84,
+                    21.03
+                  ],
+                  0.00031357300763550273
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$count": "total_drivers"
+        }
+      ],
+      "Q3": [
+        {
+          "$geoNear": {
+            "near": {
+              "type": "Point",
+              "coordinates": [
+                105.84,
+                21.03
+              ]
+            },
+            "key": "location",
+            "distanceField": "distance_m",
+            "spherical": true,
+            "maxDistance": 2000.0,
+            "query": {
+              "status": "available"
+            }
+          }
+        },
+        {
+          "$limit": 10
+        },
+        {
+          "$project": {
+            "_id": 1
+          }
+        }
+      ]
+    }
+  },
+  "finished_at_utc": "2026-11-28T16:01:02.391601+00:00",
+  "verification_passed": true
+}

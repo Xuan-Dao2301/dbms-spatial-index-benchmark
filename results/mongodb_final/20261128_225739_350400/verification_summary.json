@@ -1,0 +1,36 @@
+{
+  "100000": {
+    "Q1": {
+      "mongodb_internal": true,
+      "cross_dbms_without_index": true,
+      "cross_dbms_with_index": true
+    },
+    "Q2": {
+      "mongodb_internal": true,
+      "cross_dbms_without_index": true,
+      "cross_dbms_with_index": true
+    },
+    "Q3": {
+      "mongodb_internal": true,
+      "cross_dbms_without_index": true,
+      "cross_dbms_with_index": true
+    }
+  },
+  "1000000": {
+    "Q1": {
+      "mongodb_internal": true,
+      "cross_dbms_without_index": true,
+      "cross_dbms_with_index": true
+    },
+    "Q2": {
+      "mongodb_internal": true,
+      "cross_dbms_without_index": true,
+      "cross_dbms_with_index": true
+    },
+    "Q3": {
+      "mongodb_internal": true,
+      "cross_dbms_without_index": true,
+      "cross_dbms_with_index": true
+    }
+  }
+}

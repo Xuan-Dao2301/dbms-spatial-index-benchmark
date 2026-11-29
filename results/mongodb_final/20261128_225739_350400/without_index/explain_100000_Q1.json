@@ -1,0 +1,308 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "delivery_benchmark.drivers_100k_noindex",
+          "parsedQuery": {},
+          "indexFilterSet": false,
+          "queryHash": "C3857304",
+          "planCacheShapeHash": "C3857304",
+          "planCacheKey": "C1D8B80C",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "transformBy": {
+              "_id": 1,
+              "location.coordinates": 1
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "direction": "forward"
+            }
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 100000,
+          "executionTimeMillis": 255,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 100000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "PROJECTION_DEFAULT",
+            "nReturned": 100000,
+            "executionTimeMillisEstimate": 34,
+            "works": 100001,
+            "advanced": 100000,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 17,
+            "restoreState": 17,
+            "isEOF": 1,
+            "transformBy": {
+              "_id": 1,
+              "location.coordinates": 1
+            },
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "nReturned": 100000,
+              "executionTimeMillisEstimate": 10,
+              "works": 100001,
+              "advanced": 100000,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 17,
+              "restoreState": 17,
+              "isEOF": 1,
+              "direction": "forward",
+              "docsExamined": 100000
+            }
+          }
+        }
+      },
+      "nReturned": 100000,
+      "executionTimeMillisEstimate": 51
+    },
+    {
+      "$addFields": {
+        "distance_m": {
+          "$let": {
+            "vars": {
+              "lat": {
+                "$degreesToRadians": [
+                  {
+                    "$arrayElemAt": [
+                      "$location.coordinates",
+                      {
+                        "$const": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              "lon": {
+                "$degreesToRadians": [
+                  {
+                    "$arrayElemAt": [
+                      "$location.coordinates",
+                      {
+                        "$const": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "in": {
+              "$multiply": [
+                {
+                  "$const": 6378100.0
+                },
+                {
+                  "$acos": [
+                    {
+                      "$min": [
+                        {
+                          "$max": [
+                            {
+                              "$add": [
+                                {
+                                  "$multiply": [
+                                    {
+                                      "$const": 0.35885672196689833
+                                    },
+                                    {
+                                      "$sin": [
+                                        "$$lat"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$multiply": [
+                                    {
+                                      "$const": 0.9333926575129956
+                                    },
+                                    {
+                                      "$cos": [
+                                        "$$lat"
+                                      ]
+                                    },
+                                    {
+                                      "$cos": [
+                                        {
+                                          "$subtract": [
+                                            "$$lon",
+                                            {
+                                              "$const": 1.8472564803107985
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "$const": -1.0
+                            }
+                          ]
+                        },
+                        {
+                          "$const": 1.0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "nReturned": 100000,
+      "executionTimeMillisEstimate": 186
+    },
+    {
+      "$sort": {
+        "sortKey": {
+          "distance_m": 1
+        },
+        "limit": 10
+      },
+      "totalDataSizeSortedBytesEstimate": 6190,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "nReturned": 10,
+      "executionTimeMillisEstimate": 249
+    },
+    {
+      "$project": {
+        "_id": true
+      },
+      "nReturned": 10,
+      "executionTimeMillisEstimate": 249
+    }
+  ],
+  "queryShapeHash": "5EEC63007E274FB86E420BB2CA68CBC81047E327CB8299391C254653BC6E94CD",
+  "serverInfo": {
+    "host": "f6d4726bd780",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "drivers_100k_noindex",
+    "pipeline": [
+      {
+        "$addFields": {
+          "distance_m": {
+            "$let": {
+              "vars": {
+                "lat": {
+                  "$degreesToRadians": {
+                    "$arrayElemAt": [
+                      "$location.coordinates",
+                      1
+                    ]
+                  }
+                },
+                "lon": {
+                  "$degreesToRadians": {
+                    "$arrayElemAt": [
+                      "$location.coordinates",
+                      0
+                    ]
+                  }
+                }
+              },
+              "in": {
+                "$multiply": [
+                  6378100.0,
+                  {
+                    "$acos": {
+                      "$min": [
+                        1.0,
+                        {
+                          "$max": [
+                            -1.0,
+                            {
+                              "$add": [
+                                {
+                                  "$multiply": [
+                                    0.35885672196689833,
+                                    {
+                                      "$sin": "$$lat"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "$multiply": [
+                                    0.9333926575129956,
+                                    {
+                                      "$cos": "$$lat"
+                                    },
+                                    {
+                                      "$cos": {
+                                        "$subtract": [
+                                          "$$lon",
+                                          1.8472564803107985
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "$sort": {
+          "distance_m": 1
+        }
+      },
+      {
+        "$limit": 10
+      },
+      {
+        "$project": {
+          "_id": 1
+        }
+      }
+    ],
+    "cursor": {},
+    "$db": "delivery_benchmark"
+  },
+  "ok": 1.0
+}

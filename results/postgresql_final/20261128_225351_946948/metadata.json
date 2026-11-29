@@ -1,0 +1,188 @@
+{
+  "host_environment": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "logical_cpus": 12,
+  "python": "3.14.0",
+  "docker": {
+    "NCPU": 12,
+    "MemTotal": 8158720000,
+    "OperatingSystem": "Docker Desktop",
+    "ServerVersion": "29.9.3",
+    "OSType": "linux",
+    "Architecture": "x86_64"
+  },
+  "container": {
+    "image_id": "sha256:57e61cca60b05756e56da5979c23f8360c13d3eb18d1cfbd9e44c467c5926c87",
+    "memory_limit_bytes": 0,
+    "nano_cpus": 0,
+    "cpu_set": "",
+    "mount_types": [
+      {
+        "type": "volume",
+        "destination": "/var/lib/postgresql"
+      }
+    ],
+    "running": true
+  },
+  "benchmark_version": "final-v1",
+  "started_at_utc": "2026-11-28T15:54:01.304300+00:00",
+  "script_sha256": "e3e9c680ab0533fd2dc7efe4d263a5b9351752ad395ffc6f9c634e69b4620f8c",
+  "shared_sha256": "8352bb99c22d364ea65b02d033135adb818016d18b2264b9185808375dedb3c7",
+  "reference_longitude": 105.84,
+  "reference_latitude": 21.03,
+  "mongodb_earth_radius": 6378100.0,
+  "target_radius_m": 2000.0,
+  "warmup_runs": 5,
+  "measured_runs": 20,
+  "scenario_order": [
+    "without_index",
+    "with_index"
+  ],
+  "dataset_sizes": [
+    100000,
+    1000000
+  ],
+  "query_order": [
+    "Q1",
+    "Q2",
+    "Q3"
+  ],
+  "timing_scope": "perf_counter: execute/aggregate through full result fetch; verification excluded",
+  "statistics_method": "median; inclusive linear interpolation for quartiles and P95; milliseconds",
+  "cache_condition": "warm-up before every workload; no deliberate cold-cache reset",
+  "postgresql": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "postgis": "POSTGIS=\"3.7.0 1fdbb1c\" [EXTENSION] PGSQL=\"180\" GEOS=\"3.15.0-CAPI-1.21.0\" PROJ=\"9.9.0 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/var/lib/postgresql/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db\" (compiled against PROJ 9.9.0) LIBXML=\"2.9.14\" LIBJSON=\"0.18\" LIBPROTOBUF=\"1.5.1\" WAGYU=\"0.5.0 (Internal)\" TOPOLOGY",
+  "psycopg2": "2.9.13 (dt dec pq3 ext lo64)",
+  "base_script_sha256": "81e243e356ecd6c8c1adad5771582c77da14dccd8077fb196888e4fad7ece7b4",
+  "postgresql_earth_radius": 6371008.771414968,
+  "postgresql_query_radius_m": 1997.7763821247609,
+  "datasets": {
+    "100000": {
+      "count": 100000,
+      "source": "drivers_100000.csv",
+      "csv_sha256": "5aa05f49b042960f0a02af3aaab4813d594d1e711ae3b8375383aa47392c8cf5"
+    },
+    "1000000": {
+      "count": 1000000,
+      "source": "drivers_1000000.csv",
+      "csv_sha256": "4df4e9f80d67ce7a0d5b95926f16a9293fc87137863aac492a357c3cf25c8da3"
+    }
+  },
+  "initial_indexes": {
+    "drivers_100k": [
+      "CREATE UNIQUE INDEX drivers_100k_pkey ON public.drivers_100k USING btree (id)"
+    ],
+    "drivers_1m": [
+      "CREATE UNIQUE INDEX drivers_1m_pkey ON public.drivers_1m USING btree (id)"
+    ]
+  },
+  "settings": {
+    "autovacuum": {
+      "setting": "on",
+      "unit": null,
+      "source": "default"
+    },
+    "default_statistics_target": {
+      "setting": "100",
+      "unit": null,
+      "source": "default"
+    },
+    "effective_cache_size": {
+      "setting": "524288",
+      "unit": "8kB",
+      "source": "default"
+    },
+    "enable_bitmapscan": {
+      "setting": "on",
+      "unit": null,
+      "source": "default"
+    },
+    "enable_indexonlyscan": {
+      "setting": "on",
+      "unit": null,
+      "source": "default"
+    },
+    "enable_indexscan": {
+      "setting": "on",
+      "unit": null,
+      "source": "default"
+    },
+    "enable_seqscan": {
+      "setting": "on",
+      "unit": null,
+      "source": "default"
+    },
+    "jit": {
+      "setting": "on",
+      "unit": null,
+      "source": "default"
+    },
+    "maintenance_work_mem": {
+      "setting": "65536",
+      "unit": "kB",
+      "source": "default"
+    },
+    "max_parallel_maintenance_workers": {
+      "setting": "2",
+      "unit": null,
+      "source": "default"
+    },
+    "max_parallel_workers": {
+      "setting": "8",
+      "unit": null,
+      "source": "default"
+    },
+    "max_parallel_workers_per_gather": {
+      "setting": "2",
+      "unit": null,
+      "source": "default"
+    },
+    "max_worker_processes": {
+      "setting": "8",
+      "unit": null,
+      "source": "default"
+    },
+    "parallel_leader_participation": {
+      "setting": "on",
+      "unit": null,
+      "source": "default"
+    },
+    "random_page_cost": {
+      "setting": "4",
+      "unit": null,
+      "source": "default"
+    },
+    "search_path": {
+      "setting": "public",
+      "unit": null,
+      "source": "session"
+    },
+    "seq_page_cost": {
+      "setting": "1",
+      "unit": null,
+      "source": "default"
+    },
+    "shared_buffers": {
+      "setting": "16384",
+      "unit": "8kB",
+      "source": "configuration file"
+    },
+    "track_io_timing": {
+      "setting": "off",
+      "unit": null,
+      "source": "default"
+    },
+    "work_mem": {
+      "setting": "4096",
+      "unit": "kB",
+      "source": "default"
+    }
+  },
+  "query_templates": {
+    "Q1": "\n        SELECT id\n        FROM {table}\n        ORDER BY location <->\n            ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography\n        LIMIT 10\n    ",
+    "Q2": "\n    SELECT COUNT(*)\n    FROM {table}\n    WHERE ST_DWithin(\n        location,\n        ST_SetSRID(\n            ST_MakePoint(%s, %s), 4326\n        )::geography,\n        %s,\n        false\n    )\n",
+    "Q3": "\n        SELECT id\n        FROM {table}\n        WHERE status = 'available'\n          AND ST_DWithin(\n              location,\n              ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography,\n              %s,\n              false\n          )\n        ORDER BY location <->\n            ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography\n        LIMIT 10\n    "
+  },
+  "finished_at_utc": "2026-11-28T15:54:47.382141+00:00",
+  "verification_passed": true
+}

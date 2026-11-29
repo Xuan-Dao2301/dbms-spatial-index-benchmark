@@ -1,0 +1,166 @@
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "delivery_benchmark.drivers_1m_noindex",
+          "parsedQuery": {
+            "location": {
+              "$geoWithin": {
+                "$centerSphere": [
+                  [
+                    105.84,
+                    21.03
+                  ],
+                  0.00031357300763550273
+                ]
+              }
+            }
+          },
+          "indexFilterSet": false,
+          "queryHash": "818A836C",
+          "planCacheShapeHash": "818A836C",
+          "planCacheKey": "638DB344",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "prunedSimilarIndexes": false,
+          "winningPlan": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "location": {
+                "$geoWithin": {
+                  "$centerSphere": [
+                    [
+                      105.84,
+                      21.03
+                    ],
+                    0.00031357300763550273
+                  ]
+                }
+              }
+            },
+            "direction": "forward"
+          },
+          "rejectedPlans": []
+        },
+        "executionStats": {
+          "executionSuccess": true,
+          "nReturned": 27022,
+          "executionTimeMillis": 988,
+          "totalKeysExamined": 0,
+          "totalDocsExamined": 1000000,
+          "executionStages": {
+            "isCached": false,
+            "stage": "COLLSCAN",
+            "filter": {
+              "location": {
+                "$geoWithin": {
+                  "$centerSphere": [
+                    [
+                      105.84,
+                      21.03
+                    ],
+                    0.00031357300763550273
+                  ]
+                }
+              }
+            },
+            "nReturned": 27022,
+            "executionTimeMillisEstimate": 925,
+            "works": 1000001,
+            "advanced": 27022,
+            "needTime": 972978,
+            "needYield": 0,
+            "saveState": 60,
+            "restoreState": 60,
+            "isEOF": 1,
+            "direction": "forward",
+            "docsExamined": 1000000
+          }
+        }
+      },
+      "nReturned": 27022,
+      "executionTimeMillisEstimate": 968
+    },
+    {
+      "$group": {
+        "_id": {
+          "$const": null
+        },
+        "total_drivers": {
+          "$sum": {
+            "$const": 1
+          }
+        }
+      },
+      "maxAccumulatorMemoryUsageBytes": {
+        "total_drivers": 128
+      },
+      "totalOutputDataSizeBytes": 245,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "numBytesSpilledEstimate": 0,
+      "spilledRecords": 0,
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 988
+    },
+    {
+      "$project": {
+        "total_drivers": true,
+        "_id": false
+      },
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 988
+    }
+  ],
+  "queryShapeHash": "BDD680CC8731D35B427E6282564F3D144A7D621E817199937091510D0809A0A6",
+  "serverInfo": {
+    "host": "f6d4726bd780",
+    "port": 27017,
+    "version": "8.0.38",
+    "gitVersion": "b2f7afe3a6838999fd375c7a7ea678189f795568"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "command": {
+    "aggregate": "drivers_1m_noindex",
+    "pipeline": [
+      {
+        "$match": {
+          "location": {
+            "$geoWithin": {
+              "$centerSphere": [
+                [
+                  105.84,
+                  21.03
+                ],
+                0.00031357300763550273
+              ]
+            }
+          }
+        }
+      },
+      {
+        "$count": "total_drivers"
+      }
+    ],
+    "cursor": {},
+    "$db": "delivery_benchmark"
+  },
+  "ok": 1.0
+}

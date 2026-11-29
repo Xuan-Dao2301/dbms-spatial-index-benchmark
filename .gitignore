@@ -30,3 +30,5 @@ scripts_backup_restore/
 results/postgresql_windows/
 results/mongodb_windows/
 results/mongodb_q2_control/
+
+/results/postgresql_final/20261128_225252_102281/

@@ -1,4 +1,0 @@
-﻿query,dataset_size,execution_time_ms,total_keys_examined,total_docs_examined,final_results,index_name
-Q1,100000,4,140,92,10,location_2dsphere
-Q2,100000,113,3770,3550,2687,location_2dsphere
-Q3,100000,5,140,138,10,location_2dsphere

@@ -1,7 +1,0 @@
-﻿database,dataset_size,query,warmup_runs,measured_runs,median_ms,min_ms,max_ms,final_results
-PostgreSQL,100000,Q1,5,20,0.385,0.333,0.522,10
-PostgreSQL,100000,Q2,5,20,106.112,105.012,110.167,2687
-PostgreSQL,100000,Q3,5,20,105.644,104.725,106.686,10
-PostgreSQL,1000000,Q1,5,20,0.383,0.329,0.46,10
-PostgreSQL,1000000,Q2,5,20,156.367,154.601,158.278,27022
-PostgreSQL,1000000,Q3,5,20,0.64,0.596,0.768,10

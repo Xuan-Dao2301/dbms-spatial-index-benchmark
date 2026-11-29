@@ -1,4 +1,0 @@
-﻿query,dataset_size,execution_time_ms,total_keys_examined,total_docs_examined,final_results,index_name
-Q1,100000,185,0,100000,10,NONE
-Q2,100000,210,0,100000,2687,NONE
-Q3,100000,150,0,100000,10,NONE

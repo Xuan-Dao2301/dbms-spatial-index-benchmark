@@ -1,41 +1,159 @@
-"""MongoDB spatial benchmark: same host, output and workloads as PostgreSQL.
-Place in scripts/mongodb/benchmark_windows.py (or benchmark_mongodb_windows.py).
-Read-only: existing MongoDB collections and indexes are not changed.
+#!/usr/bin/env python3
+"""MongoDB spatial benchmark — standalone edition.
+Run from repository root: python scripts/mongodb/benchmark.py --postgres-results PATH
+By default, read-only on existing benchmark collections and indexes.
+Use --prepare to create missing collections from the verified source CSV files.
+Historical benchmark results were produced by the original modular edition.
 """
 import argparse
 import csv
-import hashlib
 import itertools
-import json
 import math
+import time
+
+# BEGIN EMBEDDED SHARED SOURCE
+"""Shared benchmark settings and reproducible output helpers."""
+import hashlib
+import json
 import os
 import platform
 import statistics
-import time
+import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+
+SIZES = (100000, 1000000)
+SCENARIOS = ('without_index', 'with_index')
+QUERIES = ('Q1', 'Q2', 'Q3')
+WARMUP, MEASURED = 5, 20
+LON, LAT = 105.84, 21.03
+EARTH_RADIUS, RADIUS = 6378100.0, 2000.0
+VERSION = 'final-v1'
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def sha256(path):
+    with Path(path).open('rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def statistics_ms(samples):
+    q1, _, q3 = statistics.quantiles(samples, n=4, method='inclusive')
+    p95 = statistics.quantiles(samples, n=100, method='inclusive')[94]
+    return {k: round(v, 6) for k, v in {
+        'median_ms': statistics.median(samples), 'min_ms': min(samples),
+        'max_ms': max(samples), 'iqr_ms': q3-q1, 'p95_ms': p95,
+        'mean_ms': statistics.mean(samples),
+    }.items()}
+
+
+def scenario_order(reverse):
+    return tuple(reversed(SCENARIOS)) if reverse else SCENARIOS
+
+
+def docker_value(args):
+    try:
+        p = subprocess.run(['docker', *args], capture_output=True, text=True,
+                           timeout=12, check=True)
+        return json.loads(p.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return {'unavailable': type(e).__name__}
+
+
+def environment(container):
+    # Only collect selected fields; never dump environment variables or credentials.
+    docker = docker_value(['info', '--format', '{{json .}}'])
+    docker = {k: docker.get(k) for k in ('NCPU','MemTotal','OperatingSystem','ServerVersion','OSType','Architecture')} if 'NCPU' in docker else docker
+    inspect = {}
+    for key, expr in [('image_id','.Image'),('memory_limit_bytes','.HostConfig.Memory'),
+                      ('nano_cpus','.HostConfig.NanoCpus'),('cpu_set','.HostConfig.CpusetCpus'),
+                      ('mount_types','.Mounts'),('running','.State.Running')]:
+        value = docker_value(['inspect','--format','{{json '+expr+'}}',container])
+        if key == 'mount_types' and isinstance(value,list):
+            value = [{'type': m.get('Type'), 'destination': m.get('Destination')} for m in value]
+        inspect[key] = value
+    return {'host_environment':platform.platform(), 'processor':platform.processor(),
+            'logical_cpus':os.cpu_count(), 'python':platform.python_version(),
+            'docker':docker,'container':inspect}
+
+
+def common_metadata(order, script, container):
+    return {**environment(container), 'benchmark_version': VERSION,
+            'started_at_utc': utc_now(), 'script_sha256':sha256(script),
+            'shared_sha256':sha256(__file__), 'reference_longitude':LON,
+            'reference_latitude':LAT, 'mongodb_earth_radius':EARTH_RADIUS,
+            'target_radius_m':RADIUS, 'warmup_runs':WARMUP,
+            'measured_runs':MEASURED,'scenario_order':list(order),
+            'dataset_sizes':list(SIZES), 'query_order':list(QUERIES),
+            'timing_scope':'perf_counter: execute/aggregate through full result fetch; verification excluded',
+            'statistics_method':'median; inclusive linear interpolation for quartiles and P95; milliseconds',
+            'cache_condition':'warm-up before every workload; no deliberate cold-cache reset'}
+# END EMBEDDED SHARED SOURCE
 
 from bson import json_util
 from pymongo import MongoClient, version as pymongo_version
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
-import benchmark_shared as shared
-
 ROOT = Path(__file__).resolve().parents[2]
-SIZES = shared.SIZES
 TABLES = {100000: 'drivers_100k', 1000000: 'drivers_1m'}
-QUERIES = shared.QUERIES
-SCENARIOS = shared.SCENARIOS
-WARMUP, MEASURED = shared.WARMUP, shared.MEASURED
-LON, LAT = shared.LON, shared.LAT
-EARTH_RADIUS, RADIUS = shared.EARTH_RADIUS, shared.RADIUS
 DB_NAME = 'delivery_benchmark'
 
+
+def embedded_shared_sha256():
+    """Hash the original embedded shared source, normalized to LF."""
+    source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
+    block = source.split(b"# BEGIN EMBEDDED SHARED SOURCE\n", 1)[1]
+    block = block.split(b"# END EMBEDDED SHARED SOURCE\n", 1)[0]
+    return hashlib.sha256(block).hexdigest()
 
 
 def collection_name(size, scenario):
     return TABLES[size] + ('_noindex' if scenario == 'without_index' else '')
+
+
+def prepare_missing_collections(db, pgmeta):
+    """Optional setup, outside timing: create only absent collections.
+
+    Existing collections (even empty or incomplete ones) are never altered.
+    Use a dedicated benchmark database, without other writers.
+    """
+    for size in SIZES:
+        source = ROOT / 'datasets' / f'drivers_{size}.csv'
+        if sha256(source) != pgmeta['datasets'][str(size)]['csv_sha256']:
+            raise RuntimeError(f'CSV hash mismatch before setup: {source}')
+    existing = set(db.list_collection_names())
+    for size in SIZES:
+        source = ROOT / 'datasets' / f'drivers_{size}.csv'
+        for scenario in SCENARIOS:
+            name = collection_name(size, scenario)
+            if name in existing:
+                continue
+            print(f'Preparing {name} from {source.name}...', flush=True)
+            col = db.create_collection(name)
+            n, batch = 0, []
+            try:
+                with source.open('r', encoding='utf-8-sig', newline='') as f:
+                    for row in csv.DictReader(f):
+                        batch.append({'_id': int(row['id']), 'status': row['status'],
+                                      'location': {'type': 'Point', 'coordinates': [
+                                          float(row['longitude']), float(row['latitude'])]}})
+                        n += 1
+                        if len(batch) >= 5000:
+                            col.insert_many(batch)
+                            batch = []
+                    if batch:
+                        col.insert_many(batch)
+                if n != size:
+                    raise RuntimeError(f'{name}: expected {size}, imported {n}')
+                if scenario == 'with_index':
+                    col.create_index([('location', '2dsphere')])
+            except Exception as exc:
+                raise RuntimeError(f'Setup failed for {name}; partial collection retained. '
+                                   'Inspect it before retrying; no existing data was deleted.') from exc
+            print(f'{name}: prepared {n:,} documents', flush=True)
 
 
 def pipeline(query, indexed, verify_ids=False):
@@ -233,7 +351,7 @@ def run_scenario(db, scenario, out, pg_expected):
                 raise RuntimeError(f'{col.name} {query}: count varies across runs')
             summary.append({'database': 'MongoDB', 'dataset_size': size, 'query': query,
                             'warmup_runs': WARMUP, 'measured_runs': MEASURED,
-                            **shared.statistics_ms(samples),
+                            **statistics_ms(samples),
                             'final_results': counts[0]})
             raw, metrics = explain(db, col, stages)
             save_json(out / scenario / f'explain_{size}_{query}.json', raw)
@@ -276,11 +394,13 @@ def main():
     parser.add_argument('--postgres-results', type=Path, required=True,
                         help='Exact new PostgreSQL results directory')
     parser.add_argument('--reverse', action='store_true')
+    parser.add_argument('--prepare', action='store_true',
+                        help='Create missing collections from CSV before validation; never replace existing data')
     args = parser.parse_args()
-    order = shared.scenario_order(args.reverse)
+    order = scenario_order(args.reverse)
     pgdir = args.postgres_results.resolve()
     pgmeta = json.loads((pgdir/'metadata.json').read_text(encoding='utf-8-sig'))
-    required = {'benchmark_version':shared.VERSION,'shared_sha256':shared.sha256(shared.__file__),
+    required = {'benchmark_version':VERSION,'shared_sha256':embedded_shared_sha256(),
                 'verification_passed':True,'reference_longitude':LON,'reference_latitude':LAT,
                 'mongodb_earth_radius':EARTH_RADIUS,'target_radius_m':RADIUS,
                 'warmup_runs':WARMUP,'measured_runs':MEASURED,'scenario_order':list(order),
@@ -299,15 +419,19 @@ def main():
         client.admin.command('ping')
         db = client[DB_NAME]
         info = client.server_info()
+        if args.prepare:
+            prepare_missing_collections(db, pgmeta)
         manifest = validate_data(db)
         for size in SIZES:
             for scenario in SCENARIOS:
                 if manifest[collection_name(size,scenario)]['csv_sha256'] != pgmeta['datasets'][str(size)]['csv_sha256']:
                     raise RuntimeError(f'CSV hash mismatch: {size} {scenario}')
-        metadata = {**shared.common_metadata(order,__file__,'dbms-mongo'),
+        metadata = {**common_metadata(order,__file__,'dbms-mongo'),
+                    'source_layout':'standalone','shared_source_kind':'embedded',
+                    'shared_sha256':embedded_shared_sha256(),
                     'pymongo':pymongo_version,'mongodb':info['version'],
-                    'postgresql_results':str(pgdir),'postgresql_metadata_sha256':shared.sha256(pgdir/'metadata.json'),
-                    'postgresql_verification_sha256':{s:shared.sha256(pgdir/f'verification_{s}.json') for s in SCENARIOS},
+                    'postgresql_results':str(pgdir),'postgresql_metadata_sha256':sha256(pgdir/'metadata.json'),
+                    'postgresql_verification_sha256':{s:sha256(pgdir/f'verification_{s}.json') for s in SCENARIOS},
                     'collections':manifest,'settings':mongo_settings(client),
                     'query_methods':{'Q1/Q3':'geoNear with index; spherical cosine without index','Q2':'geoWithin centerSphere + count in both scenarios'},
                     'pipelines':{s:{q:pipeline(q,s=='with_index') for q in QUERIES} for s in SCENARIOS}}
@@ -318,7 +442,7 @@ def main():
             for q in QUERIES} for size in SIZES}
     ok = all(v for group in checks.values() for q in group.values() for v in q.values())
     save_json(out/'verification_summary.json',checks)
-    metadata.update({'finished_at_utc':shared.utc_now(),'verification_passed':ok})
+    metadata.update({'finished_at_utc':utc_now(),'verification_passed':ok})
     save_json(out/'metadata.json',metadata)
     print('Results saved to:',out)
     return 0 if ok else 2
